@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>카메라 자동 촬영 테스트</title>
+<style>
+:root{--bg:#f3f5f7;--ink:#14202b;--mute:#566574;--line:#d5dce2;--ok:#17734f;--warn:#a84d00;--btn:#14202b;--btn-ink:#fff;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1317;--ink:#e9eef2;--mute:#97a5b1;--line:#2a343c;--ok:#4cc79a;--warn:#f0a35a;--btn:#e9eef2;--btn-ink:#0e1317}}
+*{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:1.2rem;margin:0 0 4px}
+p{margin:0 0 14px;color:var(--mute)}
+button{font:inherit;font-weight:600;min-height:48px;padding:0 20px;border:0;border-radius:10px;background:var(--btn);color:var(--btn-ink);cursor:pointer}
+button.ghost{background:none;color:var(--ink);border:1px solid var(--line);min-height:40px;font-weight:500}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.view{aspect-ratio:4/3;background:#000;border-radius:10px;overflow:hidden;margin:12px 0 0;outline-offset:-4px}
+video{width:100%;height:100%;object-fit:cover;display:block}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:8px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .15s linear}
+#status{font-weight:600;min-height:1.6em;margin:0 0 12px;color:var(--ink)}
+#status.ok{color:var(--ok)}
+#status.warn{color:var(--warn)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.big{font-size:1.6rem;font-weight:700}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.thumbs img{width:72px;height:54px;object-fit:cover;border-radius:6px;background:var(--line)}
+label{display:block;color:var(--mute);font-size:.9rem}
+input[type=range]{width:100%}
+small,details{color:var(--mute);font-size:.9rem}
+details{margin-top:16px}
+.flash{animation:f .3s}
+@keyframes f{from{outline:4px solid var(--ok)}to{outline:4px solid transparent}}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}.flash{animation:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>카메라 자동 촬영 테스트</h1>
+<p>‘카메라 켜기’를 누르고 책을 비춘 채 1초쯤 가만히 들고 계세요. 움직임이 멈추면 자동으로 찍혀요.</p>
+<button id="start">카메라 켜기</button>
+<div id="stage" hidden>
+  <div class="view" id="view"><video id="v" playsinline muted autoplay></video></div>
+  <div class="bar"><i id="fill"></i></div>
+  <p id="status" role="status" aria-live="polite">준비 중…</p>
+  <div class="row"><div><span class="big" id="count">0</span> 장 찍힘</div><button class="ghost" id="reset">초기화</button></div>
+  <div class="thumbs" id="thumbs"></div>
+  <label for="sens">정지 판단 기준 <b id="th">8</b> (현재 움직임 값 <b id="diff">0.0</b>)</label>
+  <input id="sens" type="range" min="2" max="30" value="8">
+  <small>기준이 클수록 조금 흔들려도 ‘정지’로 봐요. 너무 쉽게 찍히면 낮추고, 잘 안 찍히면 올려 보세요.</small>
+  <p><small id="info"></small></p>
+</div>
+<details>
+  <summary>확인할 것 (결과는 폰 기종과 함께 적어 두세요)</summary>
+  <ol>
+    <li>카메라 권한 창이 떴나요?</li>
+    <li>후면 카메라로 열렸나요?</li>
+    <li>책을 1초쯤 가만히 들면 찍히나요?</li>
+    <li>움직이는 동안에는 찍히지 않나요?</li>
+    <li>5분쯤 켜 둬도 폰이 뜨거워지지 않나요?</li>
+    <li>화면을 껐다 켜거나 다른 앱에 다녀와도 카메라가 다시 살아나나요?</li>
+  </ol>
+</details>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const v=$('#v'),fill=$('#fill'),st=$('#status'),cnt=$('#count'),thumbs=$('#thumbs'),sens=$('#sens'),thOut=$('#th'),dOut=$('#diff'),info=$('#info'),view=$('#view');
+const W=48,H=36,HOLD=1000,TICK=150;
+const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+const cx=cv.getContext('2d',{willReadFrequently:true});
+let prev=null,steady=0,armed=true,n=0,last=0;
+const say=(t,c='')=>{st.textContent=t;st.className=c};
+sens.oninput=()=>{thOut.textContent=sens.value};
+$('#reset').onclick=()=>{n=0;cnt.textContent=0;thumbs.replaceChildren()};
+$('#start').onclick=async()=>{
+  $('#stage').hidden=false;
+  if(!window.isSecureContext){say('https 주소로 열어야 카메라를 쓸 수 있어요. 호스팅에 올린 주소로 다시 열어 주세요.','warn');return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say('이 브라우저는 카메라 접근을 지원하지 않아요.','warn');return}
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}},audio:false});
+    v.srcObject=s;v.muted=true;await v.play();
+    const t=s.getVideoTracks()[0],set=t.getSettings(),ua=navigator.userAgent;
+    const os=/iPhone|iPad/.test(ua)?'iOS':/Android/.test(ua)?'Android':'기타';
+    const face=set.facingMode==='environment'?'후면':set.facingMode==='user'?'전면':'전후면 확인 불가';
+    info.textContent=os+' · '+face+' · '+(t.label||'카메라')+' · '+v.videoWidth+'×'+v.videoHeight;
+    $('#start').hidden=true;
+    setInterval(tick,TICK);
+    say('책을 비추고 가만히 들어 주세요.');
+  }catch(e){
+    const m={NotAllowedError:'카메라 권한이 거부됐어요. 브라우저 설정에서 카메라를 허용해 주세요.',NotFoundError:'카메라를 찾지 못했어요.',NotReadableError:'다른 앱이 카메라를 쓰고 있어요. 닫고 다시 시도해 주세요.'};
+    say(m[e.name]||'카메라를 열지 못했어요 ('+e.name+')','warn');
+  }
+};
+function tick(){
+  if(v.readyState<2)return;
+  cx.drawImage(v,0,0,W,H);
+  const d=cx.getImageData(0,0,W,H).data,g=new Float32Array(W*H);
+  for(let i=0;i<g.length;i++)g[i]=d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114;
+  let diff=99;
+  if(prev){diff=0;for(let i=0;i<g.length;i++)diff+=Math.abs(g[i]-prev[i]);diff/=g.length}
+  prev=g;dOut.textContent=diff.toFixed(1);
+  if(diff<+sens.value){steady+=TICK}else{steady=0;armed=true}
+  fill.style.width=Math.min(100,steady/HOLD*100)+'%';
+  if(armed&&steady>=HOLD&&Date.now()-last>1500){shot();armed=false;steady=0;fill.style.width='0%'}
+  if(!armed)say('찍혔어요! 다른 책을 비추거나 움직여 보세요.','ok');
+  else if(steady>0)say('가만히 있어요… 계속 들고 계세요.');
+  else say('움직이는 중이에요. 책을 가만히 들어 주세요.');
+}
+function shot(){
+  const w=v.videoWidth,h=v.videoHeight,c=document.createElement('canvas');
+  c.width=160;c.height=Math.round(160*h/w);
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  const im=new Image();im.src=c.toDataURL('image/jpeg',.7);im.alt='찍힌 사진 '+(n+1);
+  thumbs.prepend(im);cnt.textContent=++n;last=Date.now();
+  if(navigator.vibrate)navigator.vibrate(60);
+  view.classList.remove('flash');void view.offsetWidth;view.classList.add('flash');
+}
+</script>
+</body>
+</html>
