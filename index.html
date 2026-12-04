@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>책 스캔 테스트 v4.5</title>
+<title>책 스캔 테스트 v4.6</title>
 <style>
 :root{--bg:#f3f5f7;--ink:#14202b;--mute:#566574;--line:#d5dce2;--ok:#17734f;--warn:#a84d00;--btn:#14202b;--btn-ink:#fff;color-scheme:light dark}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1317;--ink:#e9eef2;--mute:#97a5b1;--line:#2a343c;--ok:#4cc79a;--warn:#f0a35a;--btn:#e9eef2;--btn-ink:#0e1317}}
@@ -62,8 +62,9 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 </head>
 <body>
 <main>
-<h1>책 스캔 테스트 <small>v4.5</small></h1>
+<h1>책 스캔 테스트 <small>v4.6</small></h1>
 <p>Gemini 키를 붙여넣고 ‘카메라 켜기’를 누른 뒤, 사각형 안에 책을 맞춰 가만히 들어 주세요. 키는 저장되지 않아요.<br><small>무료 버전이라 책을 읽는 데 몇 초~수십 초 걸릴 수 있어요. 잠시만 기다려 주세요.</small></p>
+<input type="password" id="kakao" placeholder="(선택) 카카오 REST API 키 — 한국 책 검색용" autocomplete="off" aria-label="카카오 키" style="margin-bottom:8px">
 <input type="password" id="key" placeholder="Gemini API 키 (없으면 촬영만 시험)" autocomplete="off" aria-label="Gemini API 키">
 <label for="model" style="margin-top:0">모델 이름 (눌러서 고를 수도 있어요)</label>
 <input type="text" id="model" value="gemini-4-hydrogen" list="mlist"><datalist id="mlist"></datalist>
@@ -201,12 +202,15 @@ async function ask(img){
 }
 $('#btest').onclick=async()=>{
   const m=$('#kmsg');m.textContent='책 검색 점검 중…';
-  const t=async(name,u)=>{const t0=performance.now();try{const r=await fetch(u);const x=await r.text();let n='?';try{const d=JSON.parse(x);n=(d.items||d.docs||[]).length+'건'}catch(e){}
-    return name+': HTTP '+r.status+', '+n+' ('+((performance.now()-t0)/1000).toFixed(1)+'초)'+(r.ok?'':' → '+x.slice(0,120))}catch(e){return name+': 연결 실패 ('+e.message+')'}};
-  const a=await t('구글북스','https://www.googleapis.com/books/v1/volumes?printType=books&maxResults=3&q='+encodeURIComponent('intitle:구름빵'));
-  m.textContent=a+' · 오픈라이브러리 확인 중…';
-  const b=await t('오픈라이브러리','https://openlibrary.org/search.json?limit=3&title='+encodeURIComponent('구름빵'));
-  m.textContent=a+' · '+b;
+  const t=async(name,u,h)=>{const t0=performance.now();try{const r=await fetch(u,h?{headers:h}:undefined);const x=await r.text();let n='?';try{const d=JSON.parse(x);n=(d.items||d.docs||d.documents||[]).length+'건'}catch(e){}
+    return name+': HTTP '+r.status+', '+n+' ('+((performance.now()-t0)/1000).toFixed(1)+'초)'+(r.ok?'':' → '+x.slice(0,100))}catch(e){return name+': 연결 실패 ('+e.message+')'}};
+  const rs=[];const add=async(...a)=>{rs.push(await t(...a));m.innerHTML=rs.join('<br>')+'<br>…'};
+  const kk=$('#kakao').value.trim();
+  if(kk)await add('카카오','https://dapi.kakao.com/v3/search/book?size=3&query='+encodeURIComponent('구름빵'),{Authorization:'KakaoAK '+kk});
+  else rs.push('카카오: 키 없음(건너뜀)');
+  await add('구글북스(키 사용)','https://www.googleapis.com/books/v1/volumes?printType=books&maxResults=3'+gk()+'&q='+encodeURIComponent('intitle:구름빵'));
+  await add('오픈라이브러리','https://openlibrary.org/search.json?limit=3&title='+encodeURIComponent('구름빵'));
+  m.innerHTML=rs.join('<br>');
 };
 $('#ktest').onclick=async()=>{
   const k=$('#kmsg'),key=$('#key').value.trim();
@@ -238,13 +242,24 @@ async function olByIsbn(isbn){
   try{const d=(await J('https://openlibrary.org/api/books?format=json&jscmd=data&bibkeys=ISBN:'+isbn))['ISBN:'+isbn];
     if(!d)return{};return{pub:((d.publishers||[])[0]||{}).name,year:(d.publish_date||'').match(/\d{4}/)?.[0],img:d.cover&&(d.cover.medium||d.cover.large)}}catch(e){return{}}
 }
+async function kakao(q){
+  const k=$('#kakao').value.trim();if(!k)return null;
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
+  try{const r=await fetch('https://dapi.kakao.com/v3/search/book?size=5&query='+encodeURIComponent(q),{headers:{Authorization:'KakaoAK '+k},signal:c.signal});
+    if(!r.ok)throw new Error(r.status);return(await r.json()).documents||[]}finally{clearTimeout(t)}
+}
+const gk=()=>{const k=$('#key').value.trim();return k?'&key='+encodeURIComponent(k):''};
 async function lookup(b){
   const out=[];let note='';const lg=[];
+  try{const docs=await kakao(b.title+(b.author?' '+b.author:''))||(await kakao(b.title));
+    if(docs){lg.push('카카오 '+docs.length+'건');
+      for(const d of docs){const isb=(d.isbn||'').split(' ').pop();out.push({title:d.title,author:(d.authors||[]).join(', '),pub:d.publisher||'',year:(d.datetime||'').slice(0,4),isbn:isb,img:(d.thumbnail||'').replace('http:','https:')})}}
+  }catch(e){lg.push('카카오 오류 '+e.message)}
   const qs=['intitle:'+b.title+(b.author?' inauthor:'+b.author:''),'intitle:'+b.title];
   for(const q of qs){
     if(out.length)break;
     try{
-      const d=await J('https://www.googleapis.com/books/v1/volumes?printType=books&maxResults=5&q='+encodeURIComponent(q));
+      const d=await J('https://www.googleapis.com/books/v1/volumes?printType=books&maxResults=5'+gk()+'&q='+encodeURIComponent(q));
       lg.push('구글북스 '+(d.items||[]).length+'건');
       for(const it of d.items||[]){
         const i=it.volumeInfo||{},ids=i.industryIdentifiers||[],id=ids.find(x=>x.type==='ISBN_13')||ids[0]||{};
