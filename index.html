@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>책 스캔 테스트 v4.4</title>
+<title>책 스캔 테스트 v4.5</title>
 <style>
 :root{--bg:#f3f5f7;--ink:#14202b;--mute:#566574;--line:#d5dce2;--ok:#17734f;--warn:#a84d00;--btn:#14202b;--btn-ink:#fff;color-scheme:light dark}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1317;--ink:#e9eef2;--mute:#97a5b1;--line:#2a343c;--ok:#4cc79a;--warn:#f0a35a;--btn:#e9eef2;--btn-ink:#0e1317}}
@@ -62,12 +62,12 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 </head>
 <body>
 <main>
-<h1>책 스캔 테스트 <small>v4.4</small></h1>
+<h1>책 스캔 테스트 <small>v4.5</small></h1>
 <p>Gemini 키를 붙여넣고 ‘카메라 켜기’를 누른 뒤, 사각형 안에 책을 맞춰 가만히 들어 주세요. 키는 저장되지 않아요.<br><small>무료 버전이라 책을 읽는 데 몇 초~수십 초 걸릴 수 있어요. 잠시만 기다려 주세요.</small></p>
 <input type="password" id="key" placeholder="Gemini API 키 (없으면 촬영만 시험)" autocomplete="off" aria-label="Gemini API 키">
 <label for="model" style="margin-top:0">모델 이름 (눌러서 고를 수도 있어요)</label>
 <input type="text" id="model" value="gemini-4-hydrogen" list="mlist"><datalist id="mlist"></datalist>
-<button class="ghost" id="ktest" style="margin-bottom:6px">키 점검</button>
+<button class="ghost" id="ktest" style="margin-bottom:6px">키 점검</button> <button class="ghost" id="btest" style="margin-bottom:6px">책 검색 점검</button>
 <p><small id="kmsg">카메라를 켜기 전에 ‘키 점검’으로 키가 되는지 먼저 확인해 보세요.</small></p>
 <button id="start">카메라 켜기</button>
 <div id="stage" hidden>
@@ -199,6 +199,15 @@ async function ask(img){
   if(!Array.isArray(a)&&a&&Array.isArray(a.books))a=a.books;
   return(Array.isArray(a)?a:[]).filter(x=>x&&x.title);
 }
+$('#btest').onclick=async()=>{
+  const m=$('#kmsg');m.textContent='책 검색 점검 중…';
+  const t=async(name,u)=>{const t0=performance.now();try{const r=await fetch(u);const x=await r.text();let n='?';try{const d=JSON.parse(x);n=(d.items||d.docs||[]).length+'건'}catch(e){}
+    return name+': HTTP '+r.status+', '+n+' ('+((performance.now()-t0)/1000).toFixed(1)+'초)'+(r.ok?'':' → '+x.slice(0,120))}catch(e){return name+': 연결 실패 ('+e.message+')'}};
+  const a=await t('구글북스','https://www.googleapis.com/books/v1/volumes?printType=books&maxResults=3&q='+encodeURIComponent('intitle:구름빵'));
+  m.textContent=a+' · 오픈라이브러리 확인 중…';
+  const b=await t('오픈라이브러리','https://openlibrary.org/search.json?limit=3&title='+encodeURIComponent('구름빵'));
+  m.textContent=a+' · '+b;
+};
 $('#ktest').onclick=async()=>{
   const k=$('#kmsg'),key=$('#key').value.trim();
   if(!key){k.textContent='키를 먼저 붙여넣어 주세요.';return}
@@ -230,25 +239,27 @@ async function olByIsbn(isbn){
     if(!d)return{};return{pub:((d.publishers||[])[0]||{}).name,year:(d.publish_date||'').match(/\d{4}/)?.[0],img:d.cover&&(d.cover.medium||d.cover.large)}}catch(e){return{}}
 }
 async function lookup(b){
-  const out=[];let note='';
+  const out=[];let note='';const lg=[];
   const qs=['intitle:'+b.title+(b.author?' inauthor:'+b.author:''),'intitle:'+b.title];
   for(const q of qs){
     if(out.length)break;
     try{
-      const d=await J('https://www.googleapis.com/books/v1/volumes?printType=books&maxResults=5&langRestrict=ko&q='+encodeURIComponent(q));
+      const d=await J('https://www.googleapis.com/books/v1/volumes?printType=books&maxResults=5&q='+encodeURIComponent(q));
+      lg.push('구글북스 '+(d.items||[]).length+'건');
       for(const it of d.items||[]){
         const i=it.volumeInfo||{},ids=i.industryIdentifiers||[],id=ids.find(x=>x.type==='ISBN_13')||ids[0]||{};
         out.push({title:i.title||b.title,author:(i.authors||[]).join(', ')||'',pub:i.publisher||'',year:(i.publishedDate||'').slice(0,4),isbn:id.identifier||'',img:i.imageLinks?gb(it.id):''});
       }
-    }catch(e){note='Google Books 오류 '+e.message}
+    }catch(e){lg.push('구글북스 오류 '+e.message)}
   }
   if(!out.length)try{
     const d=await J('https://openlibrary.org/search.json?limit=5&fields=title,author_name,publisher,first_publish_year,isbn,cover_i&title='+encodeURIComponent(b.title)+(b.author?'&author='+encodeURIComponent(b.author):''));
+    lg.push('오픈라이브러리 '+(d.docs||[]).length+'건');
     for(const x of d.docs||[])out.push({title:x.title,author:(x.author_name||[]).join(', '),pub:(x.publisher||[])[0]||'',year:x.first_publish_year||'',isbn:(x.isbn||[])[0]||'',img:x.cover_i?'https://covers.openlibrary.org/b/id/'+x.cover_i+'-M.jpg':''});
-  }catch(e){note+=' Open Library 오류 '+e.message}
+  }catch(e){lg.push('오픈라이브러리 오류 '+e.message)}
   // 빈 칸은 ISBN으로 Open Library에서 보충
   await Promise.all(out.map(async x=>{if(x.isbn&&(!x.pub||!x.year||!x.img)){const o=await olByIsbn(x.isbn);x.pub=x.pub||o.pub||'';x.year=x.year||o.year||'';x.img=x.img||o.img||''}}));
-  out.note=note;return out;
+  out.note=lg.join(', ');return out;
 }
 function confirmBook(b,img){
   return new Promise(async res=>{
