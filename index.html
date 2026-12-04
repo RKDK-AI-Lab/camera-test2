@@ -3,48 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>책 스캔 테스트 v3</title>
+<title>책 스캔 테스트 v4</title>
 <style>
 :root{--bg:#f3f5f7;--ink:#14202b;--mute:#566574;--line:#d5dce2;--ok:#17734f;--warn:#a84d00;--btn:#14202b;--btn-ink:#fff;color-scheme:light dark}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1317;--ink:#e9eef2;--mute:#97a5b1;--line:#2a343c;--ok:#4cc79a;--warn:#f0a35a;--btn:#e9eef2;--btn-ink:#0e1317}}
 *{box-sizing:border-box}
-html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 main{max-width:520px;margin:0 auto;padding:16px}
 h1{font-size:1.2rem;margin:0 0 4px}
-p{margin:0 0 14px;color:var(--mute)}
+p{margin:0 0 12px;color:var(--mute)}
+button,.hint,label,summary,h1,p,small{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;font-weight:600;min-height:48px;padding:0 20px;border:0;border-radius:10px;background:var(--btn);color:var(--btn-ink);cursor:pointer}
 button.ghost{background:none;color:var(--ink);border:1px solid var(--line);min-height:40px;font-weight:500}
+button.round{width:48px;padding:0;border-radius:50%;font-size:1.2rem}
+button[aria-pressed=true]{background:var(--ok);color:#fff;border-color:var(--ok)}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+input[type=text],input[type=password]{width:100%;min-height:44px;font:inherit;padding:0 12px;margin:0 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.row input{margin:0}
 .view{position:relative;min-height:200px;background:#000;border-radius:10px;overflow:hidden;margin:12px 0 0;outline-offset:-4px}
 video{width:100%;height:auto;display:block}
 .frame{position:absolute;left:10%;right:10%;top:14%;bottom:14%;color:#fff;box-shadow:0 0 0 999px rgba(0,0,0,.4);pointer-events:none;transition:color .15s}
-.frame.ok{color:#4cc79a}.frame.warn{color:#f0a35a}
+.frame.ok{color:#4cc79a}
 .frame b{position:absolute;width:26px;height:26px;border:4px solid currentColor}
 .frame b:nth-child(1){left:-2px;top:-2px;border-right:0;border-bottom:0;border-top-left-radius:10px}
 .frame b:nth-child(2){right:-2px;top:-2px;border-left:0;border-bottom:0;border-top-right-radius:10px}
 .frame b:nth-child(3){left:-2px;bottom:-2px;border-right:0;border-top:0;border-bottom-left-radius:10px}
 .frame b:nth-child(4){right:-2px;bottom:-2px;border-left:0;border-top:0;border-bottom-right-radius:10px}
 .hint{position:absolute;left:0;right:0;top:3%;text-align:center;color:#fff;font-size:.9rem;text-shadow:0 1px 3px #000;pointer-events:none}
-.tools{display:flex;gap:12px;justify-content:center;align-items:center;margin:14px 0}
-button.round{width:48px;padding:0;border-radius:50%;font-size:1.2rem}
-button[aria-pressed=true]{background:var(--ok);color:#fff;border-color:var(--ok)}
-button:disabled{opacity:.4;cursor:not-allowed}
-input[type=text]{flex:1;min-height:44px;font:inherit;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-.chip{display:inline-flex;align-items:center;height:54px;padding:0 10px;border:1px solid var(--line);border-radius:6px;font-size:.85rem}
 .bar{height:6px;background:var(--line);border-radius:3px;margin:8px 0 10px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .15s linear}
-#status{font-weight:600;min-height:1.6em;margin:0 0 12px;color:var(--ink)}
-#status.ok{color:var(--ok)}
-#status.warn{color:var(--warn)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+#status{font-weight:600;min-height:1.6em;color:var(--ink)}
+.tools,.row{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.tools{justify-content:center}
+.row{justify-content:space-between}
 .big{font-size:1.6rem;font-weight:700}
-.thumbs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
-.thumbs img{width:72px;height:54px;object-fit:cover;border-radius:6px;background:var(--line)}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.thumbs img{width:54px;height:72px;object-fit:cover;border-radius:6px;background:var(--line)}
 label{display:block;color:var(--mute);font-size:.9rem;margin-top:10px}
 input[type=range]{width:100%}
 small,details{color:var(--mute);font-size:.9rem}
-details{margin-top:16px}
+details{margin-top:8px}
+dialog{width:min(92vw,460px);border:0;border-radius:14px;padding:16px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.q{font-weight:700;color:var(--ink);font-size:1.05rem;margin:0 0 10px}
+.body{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pic{aspect-ratio:3/4;background:var(--line);border-radius:10px;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:contain;display:block}
+.tbl{display:grid;grid-template:1fr 1fr/1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tbl div{background:var(--bg);padding:8px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.tbl b{font-size:.9rem;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;word-break:keep-all}
+.act{display:flex;gap:8px;margin-top:12px}
+.act button{flex:1;padding:0 8px}
 .flash{animation:f .3s}
 @keyframes f{from{outline:4px solid var(--ok)}to{outline:4px solid transparent}}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}.flash{animation:none}}
@@ -53,126 +62,147 @@ details{margin-top:16px}
 </head>
 <body>
 <main>
-<h1>책 스캔 테스트 <small>v3</small></h1>
-<p>‘카메라 켜기’를 누르고 사각형 안에 책을 맞추고 가만히 들고 계세요. 책이 보이면 자동으로 찍혀요.</p>
+<h1>책 스캔 테스트 <small>v4</small></h1>
+<p>Gemini 키를 붙여넣고 ‘카메라 켜기’를 누른 뒤, 사각형 안에 책을 맞춰 가만히 들어 주세요. 키는 저장되지 않아요.</p>
+<input type="password" id="key" placeholder="Gemini API 키 (없으면 촬영만 시험)" autocomplete="off" aria-label="Gemini API 키">
 <button id="start">카메라 켜기</button>
 <div id="stage" hidden>
   <div class="view" id="view"><video id="v" playsinline muted autoplay></video><div class="hint">사각형 안에 책을 맞춰 주세요</div><div class="frame" id="frame"><b></b><b></b><b></b><b></b></div></div>
   <div class="bar"><i id="fill"></i></div>
-  <div class="tools"><button class="ghost" id="mbtn">정보 직접 입력</button><button class="ghost round" id="torch" aria-label="플래시" aria-pressed="false" disabled>🔦</button></div>
-  <div class="row" id="manual" hidden><input type="text" id="mt" placeholder="책 제목을 입력하세요" aria-label="책 제목"><button id="madd">추가</button></div>
   <p id="status" role="status" aria-live="polite">준비 중…</p>
-  <div class="row"><div><span class="big" id="count">0</span> 장 찍힘</div><button class="ghost" id="reset">초기화</button></div>
+  <div class="tools"><button class="ghost" id="mbtn">정보 직접 입력</button><button class="ghost round" id="torch" aria-label="플래시" aria-pressed="false" hidden>🔦</button></div>
+  <div class="row" id="manual" hidden><input type="text" id="mt" placeholder="책 제목" aria-label="책 제목"><button id="madd">찾기</button></div>
+  <div class="row"><div><span class="big" id="count">0</span> 권 확인됨</div><button class="ghost" id="reset">초기화</button></div>
   <div class="thumbs" id="thumbs"></div>
-  <details class="tune"><summary>테스트 설정 (민감도 조절)</summary>
-  <label for="sens">정지 판단 기준 <b id="th">8</b> (현재 움직임 값 <b id="diff">0.0</b>)</label>
-  <input id="sens" type="range" min="2" max="30" value="8">
-  <small>기준이 클수록 조금 흔들려도 ‘정지’로 봐요. 너무 쉽게 찍히면 낮추고, 잘 안 찍히면 올려 보세요.</small>
-  <label for="hold">가만히 있어야 하는 시간 <b id="ho">1.5</b>초</label>
-  <input id="hold" type="range" min="1" max="3" step="0.5" value="1.5">
-  <label><input type="checkbox" id="usef" checked> 책일 때만 찍기 (폰 안에서 판별해요. 무료이고 사진이 밖으로 나가지 않아요)</label>
-  <label for="bk">책 판별 기준 <b id="bko">40</b>% (낮을수록 책으로 잘 인정해요)</label>
-  <input id="bk" type="range" min="10" max="90" step="5" value="40">
+  <p><small id="msg"></small></p>
+  <details><summary>테스트 설정</summary>
+    <label for="sens">정지 판단 기준 <b id="th">8</b> (움직임 값 <b id="diff">0.0</b>)</label>
+    <input id="sens" type="range" min="2" max="30" value="8">
+    <label for="hold">가만히 있어야 하는 시간 <b id="ho">1</b>초</label>
+    <input id="hold" type="range" min="0.5" max="3" step="0.5" value="1">
+    <label for="model">모델 이름</label>
+    <input type="text" id="model" value="gemini-4-hydrogen">
   </details>
-  <p><small id="seen">보이는 것: 아직 없음</small></p>
   <p><small id="info"></small></p>
 </div>
-<details>
-  <summary>확인할 것 (결과는 폰 기종과 함께 적어 두세요)</summary>
-  <ol>
-    <li>카메라 권한 창이 떴나요?</li>
-    <li>사각형 안에 책을 맞췄을 때만 찍히고, 사각형 밖의 물건은 영향이 없나요?</li>
-    <li>플래시 버튼이 켜지나요? (아이폰은 미지원일 수 있어요)</li>
-    <li>후면 카메라로 열렸나요?</li>
-    <li>책을 1초쯤 가만히 들면 찍히나요?</li>
-    <li>움직이는 동안에는 찍히지 않나요?</li>
-    <li>5분쯤 켜 둬도 폰이 뜨거워지지 않나요?</li>
-    <li>화면을 껐다 켜거나 다른 앱에 다녀와도 카메라가 다시 살아나나요?</li>
-  </ol>
-</details>
+<dialog id="dlg">
+  <p class="q">이 책이 맞나요?</p>
+  <div class="body">
+    <div class="pic"><img id="dimg" alt="책 사진"></div>
+    <div class="tbl"><div><small>제목</small><b id="d1"></b></div><div><small>저자</small><b id="d2"></b></div><div><small>출판사</small><b id="d3"></b></div><div><small>출간 연도</small><b id="d4"></b></div></div>
+  </div>
+  <p style="margin:8px 0 0"><small id="d5"></small></p>
+  <div class="act"><button id="yes">맞아요</button><button class="ghost" id="nx">다음 후보</button><button class="ghost" id="no">아니에요</button></div>
+</dialog>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
 <script>
 const $=s=>document.querySelector(s);
-const v=$('#v'),fill=$('#fill'),st=$('#status'),cnt=$('#count'),thumbs=$('#thumbs'),sens=$('#sens'),thOut=$('#th'),dOut=$('#diff'),info=$('#info'),view=$('#view');
-const hold=$('#hold'),hOut=$('#ho'),useF=$('#usef'),bk=$('#bk'),bkOut=$('#bko'),seen=$('#seen');
-const W=48,H=36,TICK=150,KO={book:'책',person:'사람'};
-let model=null,busy=false,nextCheck=0,tt=null,tOn=false;
-const R={x:.10,y:.14,w:.80,h:.72},frame=$('#frame');
-const box=()=>({sx:R.x*v.videoWidth,sy:R.y*v.videoHeight,sw:R.w*v.videoWidth,sh:R.h*v.videoHeight});
+const v=$('#v'),fill=$('#fill'),st=$('#status'),cnt=$('#count'),thumbs=$('#thumbs'),sens=$('#sens'),hold=$('#hold'),dOut=$('#diff'),frame=$('#frame'),dlg=$('#dlg'),view=$('#view');
+const W=48,H=36,TICK=150,R={x:.10,y:.14,w:.80,h:.72};
+const PROMPT='이 사진에 보이는 모든 책(표지, 뒷면, 또는 책등)의 도서명과 저자를 JSON 배열로만 답해줘. 책마다 {"title":…,"author":…} 항목 하나씩 넣어. 글자가 일부만 보이거나 확실하지 않으면 null로 하고 추측하지 마. 책이 없으면 []로만 답해.';
 const cv=document.createElement('canvas');cv.width=W;cv.height=H;
 const cx=cv.getContext('2d',{willReadFrequently:true});
-let prev=null,steady=0,armed=true,n=0,last=0;
+let prev=null,steady=0,armed=true,busy=false,got=false,n=0,tt=null,tOn=false,cool=0;
 const say=(t,c='')=>{st.textContent=t;st.className=c};
-sens.oninput=()=>{thOut.textContent=sens.value};
-hold.oninput=()=>{hOut.textContent=hold.value};
-bk.oninput=()=>{bkOut.textContent=bk.value};
-$('#mbtn').onclick=()=>{const m=$('#manual');m.hidden=!m.hidden;if(!m.hidden)$('#mt').focus()};
-$('#madd').onclick=()=>{const t=$('#mt').value.trim();if(!t)return;const c=document.createElement('span');c.className='chip';c.textContent='✎ '+t;thumbs.prepend(c);$('#mt').value='';$('#manual').hidden=true};
-$('#torch').onclick=async()=>{if(!tt)return;tOn=!tOn;try{await tt.applyConstraints({advanced:[{torch:tOn}]});$('#torch').setAttribute('aria-pressed',tOn)}catch(e){tOn=!tOn;say('플래시를 켜지 못했어요.','warn')}};
+const msg=t=>{$('#msg').textContent=t};
+const box=()=>({sx:R.x*v.videoWidth,sy:R.y*v.videoHeight,sw:R.w*v.videoWidth,sh:R.h*v.videoHeight});
+const crop=max=>{const b=box(),k=Math.min(1,max/Math.max(b.sw,b.sh)),c=document.createElement('canvas');c.width=Math.round(b.sw*k);c.height=Math.round(b.sh*k);c.getContext('2d').drawImage(v,b.sx,b.sy,b.sw,b.sh,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)};
+sens.oninput=()=>{$('#th').textContent=sens.value};
+hold.oninput=()=>{$('#ho').textContent=hold.value};
 $('#reset').onclick=()=>{n=0;cnt.textContent=0;thumbs.replaceChildren()};
+$('#mbtn').onclick=()=>{const m=$('#manual');m.hidden=!m.hidden;if(!m.hidden)$('#mt').focus()};
+$('#madd').onclick=async()=>{const t=$('#mt').value.trim();if(!t||busy)return;busy=true;$('#mt').value='';$('#manual').hidden=true;await confirmBook({title:t,author:null},'');busy=false;say('')};
+$('#torch').onclick=async()=>{if(!tt)return;tOn=!tOn;try{await tt.applyConstraints({advanced:[{torch:tOn}]});$('#torch').setAttribute('aria-pressed',tOn)}catch(e){tOn=!tOn;msg('플래시를 켜지 못했어요.')}};
+dlg.oncancel=e=>e.preventDefault();
 $('#start').onclick=async()=>{
   $('#stage').hidden=false;
-  if(!window.isSecureContext){say('https 주소로 열어야 카메라를 쓸 수 있어요. 호스팅에 올린 주소로 다시 열어 주세요.','warn');return}
+  if(!window.isSecureContext){say('https 주소로 열어야 카메라를 쓸 수 있어요.','warn');return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say('이 브라우저는 카메라 접근을 지원하지 않아요.','warn');return}
   try{
     const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}},audio:false});
     v.srcObject=s;v.muted=true;await v.play();
-    const t=s.getVideoTracks()[0],set=t.getSettings(),ua=navigator.userAgent;
-    const os=/iPhone|iPad/.test(ua)?'iOS':/Android/.test(ua)?'Android':'기타';
-    const face=set.facingMode==='environment'?'후면':set.facingMode==='user'?'전면':'전후면 확인 불가';
-    const tor=!!(t.getCapabilities&&t.getCapabilities().torch);tt=t;$('#torch').disabled=!tor;
-    info.textContent=os+' · '+face+' · '+(t.label||'카메라')+' · '+v.videoWidth+'×'+v.videoHeight+' · 플래시 '+(tor?'지원':'미지원');
+    const t=s.getVideoTracks()[0],ua=navigator.userAgent,tor=!!(t.getCapabilities&&t.getCapabilities().torch);
+    tt=t;$('#torch').hidden=!tor;
+    $('#info').textContent=(/iPhone|iPad/.test(ua)?'iOS':/Android/.test(ua)?'Android':'기타')+' · '+(t.label||'카메라')+' · '+v.videoWidth+'×'+v.videoHeight+' · 플래시 '+(tor?'지원':'미지원');
     $('#start').hidden=true;
-    if(window.cocoSsd){
-      say('책 판별 모델을 불러오는 중이에요… (처음에는 몇 초 걸려요)');
-      try{model=await cocoSsd.load({base:'lite_mobilenet_v2'})}catch(e){model=null;seen.textContent='책 판별 모델을 불러오지 못했어요. 판별 없이 동작해요.'}
-    }else seen.textContent='책 판별 도구를 불러오지 못했어요. 판별 없이 동작해요.';
     setInterval(tick,TICK);
-    say('책을 비추고 가만히 들어 주세요.');
   }catch(e){
-    const m={NotAllowedError:'카메라 권한이 거부됐어요. 브라우저 설정에서 카메라를 허용해 주세요.',NotFoundError:'카메라를 찾지 못했어요.',NotReadableError:'다른 앱이 카메라를 쓰고 있어요. 닫고 다시 시도해 주세요.'};
+    const m={NotAllowedError:'카메라 권한이 거부됐어요. 브라우저 설정에서 허용해 주세요.',NotFoundError:'카메라를 찾지 못했어요.',NotReadableError:'다른 앱이 카메라를 쓰고 있어요.'};
     say(m[e.name]||'카메라를 열지 못했어요 ('+e.name+')','warn');
   }
 };
 function tick(){
-  if(v.readyState<2)return;
-  const bx=box();cx.drawImage(v,bx.sx,bx.sy,bx.sw,bx.sh,0,0,W,H);
+  if(v.readyState<2||busy||dlg.open)return;
+  const b=box();cx.drawImage(v,b.sx,b.sy,b.sw,b.sh,0,0,W,H);
   const d=cx.getImageData(0,0,W,H).data,g=new Float32Array(W*H);
   for(let i=0;i<g.length;i++)g[i]=d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114;
-  let diff=99;
-  if(prev){diff=0;for(let i=0;i<g.length;i++)diff+=Math.abs(g[i]-prev[i]);diff/=g.length}
+  let diff=99;if(prev){diff=0;for(let i=0;i<g.length;i++)diff+=Math.abs(g[i]-prev[i]);diff/=g.length}
   prev=g;dOut.textContent=diff.toFixed(1);
-  if(diff<+sens.value){steady+=TICK}else{steady=0;armed=true}
-  const HOLD=hold.value*1000;
+  const th=+sens.value,HOLD=hold.value*1000;
+  if(diff<th)steady+=TICK;else if(diff<th*2.5)steady=Math.max(0,steady-TICK/2);else{steady=0;armed=true;got=false}
   fill.style.width=Math.min(100,steady/HOLD*100)+'%';
-  if(armed&&steady>=HOLD&&!busy&&Date.now()>=nextCheck&&Date.now()-last>1500){
-    busy=true;
-    isBook().then(ok=>{if(ok){shot();armed=false;steady=0;fill.style.width='0%'}else nextCheck=Date.now()+700}).finally(()=>{busy=false});
-  }
-  if(!armed)say('찍혔어요! 다른 책을 비추거나 움직여 보세요.','ok');
-  else if(busy)say('책인지 확인하는 중…');
-  else if(steady>=HOLD)say('책이 아닌 것 같아요. 책을 화면 가운데에 크게 비춰 주세요.','warn');
-  else if(steady>0)say('가만히 있어요… 계속 들고 계세요.');
-  else say('움직이는 중이에요. 책을 가만히 들어 주세요.');
-  frame.className='frame'+(!armed?' ok':(steady>=HOLD&&!busy?' warn':''));
+  if(armed&&steady>=HOLD&&Date.now()>cool)run();
+  else say(got?'확인했어요. 다른 책을 비추거나 움직여 보세요.':steady>0?'가만히 있어요… 계속 들고 계세요.':'책을 사각형 안에 가만히 들어 주세요.',got?'ok':'');
+  frame.className='frame'+(got?' ok':'');
 }
-async function isBook(){
-  if(!useF.checked||!model)return true;
-  const b0=box(),cc=document.createElement('canvas');cc.width=Math.min(512,b0.sw);cc.height=Math.round(cc.width*b0.sh/b0.sw);
-  cc.getContext('2d').drawImage(v,b0.sx,b0.sy,b0.sw,b0.sh,0,0,cc.width,cc.height);
-  const p=await model.detect(cc,10,.25);
-  seen.textContent='보이는 것: '+(p.slice(0,4).map(o=>(KO[o.class]||o.class)+' '+o.score.toFixed(2)).join(' · ')||'없음');
-  const b=p.filter(o=>o.class==='book').sort((a,c)=>c.score-a.score)[0];
-  return !!b&&b.score>=bk.value/100;
+async function run(){
+  busy=true;armed=false;steady=0;fill.style.width='0%';
+  const img=crop(1024);
+  try{
+    if(!$('#key').value.trim()){add({title:'촬영',img:''},img);msg('키가 없어 촬영만 시험했어요.');got=true}
+    else{
+      say('책을 읽는 중…');
+      const books=await ask(img);
+      msg('읽은 결과: '+(books.length?books.map(x=>x.title+(x.author?' / '+x.author:'')).join(' · '):'책 없음'));
+      for(const bk of books)await confirmBook(bk,img);
+      got=books.length>0;
+    }
+  }catch(e){msg('오류: '+e.message);cool=Date.now()+4000}
+  busy=false;
 }
-function shot(){
-  const b=box(),c=document.createElement('canvas');
-  c.width=160;c.height=Math.round(160*b.sh/b.sw);
-  c.getContext('2d').drawImage(v,b.sx,b.sy,b.sw,b.sh,0,0,c.width,c.height);
-  const im=new Image();im.src=c.toDataURL('image/jpeg',.7);im.alt='찍힌 사진 '+(n+1);
-  thumbs.prepend(im);cnt.textContent=++n;last=Date.now();
+async function ask(img){
+  const key=$('#key').value.trim(),model=$('#model').value.trim()||'gemini-4-hydrogen';
+  const body={contents:[{parts:[{text:PROMPT},{inline_data:{mime_type:'image/jpeg',data:img.split(',')[1]}}]}],generationConfig:{responseMimeType:'application/json',thinkingConfig:{thinkingLevel:'low'}}};
+  const call=b=>fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(b)});
+  let r=await call(body);
+  if(r.status===400){delete body.generationConfig.thinkingConfig;r=await call(body)}
+  if(!r.ok)throw new Error('Gemini '+r.status+' '+(await r.text()).slice(0,160));
+  const j=await r.json(),t=((j.candidates&&j.candidates[0]&&j.candidates[0].content.parts)||[]).map(p=>p.text||'').join('');
+  const a=JSON.parse(t.replace(/```json|```/g,'').trim());
+  return(Array.isArray(a)?a:[]).filter(x=>x&&x.title);
+}
+async function lookup(b){
+  const out=[];
+  try{
+    const q=encodeURIComponent('intitle:'+b.title+(b.author?' inauthor:'+b.author:''));
+    const r=await fetch('https://www.googleapis.com/books/v1/volumes?printType=books&maxResults=5&q='+q);
+    if(!r.ok)throw new Error('Google Books '+r.status);
+    for(const it of(await r.json()).items||[]){
+      const i=it.volumeInfo||{},ids=i.industryIdentifiers||[],id=ids.find(x=>x.type==='ISBN_13')||ids[0]||{};
+      out.push({title:i.title||b.title,author:(i.authors||[]).join(', ')||'-',pub:i.publisher||'-',year:(i.publishedDate||'').slice(0,4)||'-',isbn:id.identifier||'',img:((i.imageLinks&&(i.imageLinks.thumbnail||i.imageLinks.smallThumbnail))||'').replace('http:','https:')});
+    }
+  }catch(e){msg('도서 검색 오류: '+e.message)}
+  if(!out.length)try{
+    const r=await fetch('https://openlibrary.org/search.json?limit=5&fields=title,author_name,publisher,first_publish_year,isbn,cover_i&title='+encodeURIComponent(b.title)+(b.author?'&author='+encodeURIComponent(b.author):''));
+    for(const d of(await r.json()).docs||[])out.push({title:d.title,author:(d.author_name||[]).join(', ')||'-',pub:(d.publisher||[])[0]||'-',year:d.first_publish_year||'-',isbn:(d.isbn||[])[0]||'',img:d.cover_i?'https://covers.openlibrary.org/b/id/'+d.cover_i+'-M.jpg':''});
+  }catch(e){}
+  return out;
+}
+function confirmBook(b,img){
+  return new Promise(async res=>{
+    say('책 정보를 찾는 중…');
+    let c=await lookup(b),i=0;
+    if(!c.length)c=[{title:b.title,author:b.author||'-',pub:'-',year:'-',isbn:'',img:''}];
+    const show=()=>{const x=c[i];$('#dimg').src=x.img||img;$('#d1').textContent=x.title;$('#d2').textContent=x.author;$('#d3').textContent=x.pub;$('#d4').textContent=x.year;$('#d5').textContent='후보 '+(i+1)+'/'+c.length+(x.isbn?' · ISBN '+x.isbn:'')};
+    const done=ok=>{dlg.close();if(ok)add(c[i],img);res()};
+    $('#yes').onclick=()=>done(true);$('#no').onclick=()=>done(false);
+    $('#nx').hidden=c.length<2;$('#nx').onclick=()=>{i=(i+1)%c.length;show()};
+    show();dlg.showModal();
+  });
+}
+function add(c,img){
+  const im=new Image();im.src=c.img||img;im.alt=c.title;im.title=c.title;
+  thumbs.prepend(im);cnt.textContent=++n;
   if(navigator.vibrate)navigator.vibrate(60);
   view.classList.remove('flash');void view.offsetWidth;view.classList.add('flash');
 }
